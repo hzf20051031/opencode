@@ -1,0 +1,46 @@
+name: 构建中文版
+
+on:
+  push:
+    branches: [feat/cli-tui-chinese]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+            arch: x64
+          - os: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
+          - os: macos-latest
+            platform: darwin
+            arch: arm64
+          - os: macos-13
+            platform: darwin
+            arch: x64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/cli-tui-chinese
+
+      - uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+
+      - run: bun install
+
+      - name: 构建二进制
+        run: bun run --cwd packages/opencode build
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencode-${{ matrix.platform }}-${{ matrix.arch }}
+          path: packages/opencode/bin/opencode*
