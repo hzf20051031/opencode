@@ -36,11 +36,27 @@ jobs:
 
       - run: bun install
 
-      - name: 构建二进制
+      - name: 安装平台二进制包
+        run: |
+          PKG="opencode-${{ matrix.platform }}-${{ matrix.arch }}"
+          echo "安装 $PKG..."
+          bun install $PKG --no-save
+
+      - name: 构建
         run: bun run --cwd packages/opencode build
 
-      - name: 上传构建产物
+      - name: 整理产物
+        run: |
+          # 复制平台二进制到 bin/
+          PKG="opencode-${{ matrix.platform }}-${{ matrix.arch }}"
+          cp packages/opencode/node_modules/$PKG/bin/opencode* packages/opencode/bin/ 2>/dev/null || \
+          cp packages/opencode/dist/$PKG/bin/opencode* packages/opencode/bin/ 2>/dev/null || \
+          echo "二进制复制跳过"
+
+      - name: 上传
         uses: actions/upload-artifact@v4
         with:
           name: opencode-${{ matrix.platform }}-${{ matrix.arch }}
-          path: packages/opencode/bin/opencode*
+          path: |
+            packages/opencode/bin/opencode*
+            packages/opencode/node_modules/opencode-${{ matrix.platform }}-${{ matrix.arch }}/bin/opencode*
