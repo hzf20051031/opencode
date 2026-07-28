@@ -111,7 +111,7 @@ export function permissionInfo(request: PermissionRequest): PermissionInfo {
   if (request.permission === "doom_loop") {
     return {
       icon: "⟳",
-      title: "Continue after repeated failures",
+      title: "重复失败后继续",
       lines: ["This keeps the session running despite repeated failures."],
     }
   }
@@ -129,7 +129,7 @@ export function permissionAlwaysLines(request: PermissionRequest): string[] {
   }
 
   return [
-    "This will allow the following patterns until OpenCode is restarted.",
+    "这将允许以下模式，直到 OpenCode 重启。",
     ...request.always.map((item) => `- ${item}`),
   ]
 }
@@ -137,9 +137,9 @@ export function permissionAlwaysLines(request: PermissionRequest): string[] {
 export function permissionLabel(option: PermissionOption): string {
   if (option === "once") return "Allow once"
   if (option === "always") return "Allow always"
-  if (option === "reject") return "Reject"
-  if (option === "confirm") return "Confirm"
-  return "Cancel"
+  if (option === "reject") return "拒绝"
+  if (option === "confirm") return "确认"
+  return "取消"
 }
 
 export function permissionReply(requestID: string, reply: PermissionReply["reply"], message?: string): PermissionReply {

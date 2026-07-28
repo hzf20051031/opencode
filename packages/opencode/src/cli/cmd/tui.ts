@@ -71,43 +71,43 @@ export function resolveThreadDirectory(project?: string, envPWD = process.env.PW
 
 export const TuiThreadCommand = cmd({
   command: "$0 [project]",
-  describe: "start opencode tui",
+  describe: "启动 opencode TUI",
   builder: (yargs) =>
     withNetworkOptions(yargs)
       .positional("project", {
         type: "string",
-        describe: "path to start opencode in",
+        describe: "启动 opencode 的目录路径",
       })
       .option("model", {
         type: "string",
         alias: ["m"],
-        describe: "model to use in the format of provider/model",
+        describe: "使用的模型，格式为 provider/model",
       })
       .option("continue", {
         alias: ["c"],
-        describe: "continue the last session",
-        type: "boolean",
-      })
-      .option("session", {
-        alias: ["s"],
-        type: "string",
-        describe: "session id to continue",
-      })
-      .option("fork", {
-        type: "boolean",
-        describe: "fork the session when continuing (use with --continue or --session)",
+          describe: "继续上一次会话",
+          type: "boolean",
+        })
+        .option("session", {
+          alias: ["s"],
+          type: "string",
+          describe: "要继续的会话 ID",
+        })
+        .option("fork", {
+          type: "boolean",
+          describe: "继续时分叉会话（配合 --continue 或 --session 使用）",
       })
       .option("prompt", {
         type: "string",
-        describe: "prompt to use",
+        describe: "使用的提示词",
       })
       .option("agent", {
         type: "string",
-        describe: "agent to use",
+        describe: "使用的代理",
       })
       .option("auto", {
         type: "boolean",
-        describe: "auto-approve permissions that are not explicitly denied (dangerous!)",
+        describe: "自动批准未明确拒绝的权限（危险！）",
         default: false,
       })
       .option("yolo", {
@@ -122,7 +122,7 @@ export const TuiThreadCommand = cmd({
       })
       .option("mini", {
         type: "boolean",
-        describe: "start the minimal interactive interface",
+        describe: "启动最小交互界面",
         default: false,
       })
       .option("replay", {
@@ -131,11 +131,11 @@ export const TuiThreadCommand = cmd({
       })
       .option("no-replay", {
         type: "boolean",
-        describe: "disable mini session history replay on resume and after resize",
+        describe: "禁用恢复和调整大小时的重放",
       })
       .option("replay-limit", {
         type: "number",
-        describe: "cap visible mini replay to the newest N messages",
+        describe: "将可见重放限制为最新 N 条消息",
       })
       .option("demo", {
         type: "boolean",
@@ -143,7 +143,7 @@ export const TuiThreadCommand = cmd({
       }),
   handler: async (args) => {
     if (args.replay === true) {
-      UI.error("--replay is not supported; replay is enabled by default")
+      UI.error("--replay 不支持；重放默认已启用")
       process.exitCode = 1
       return
     }
@@ -154,7 +154,7 @@ export const TuiThreadCommand = cmd({
         process.argv.some((arg) => arg === option || arg.startsWith(option + "=")),
       )
       if (network) {
-        UI.error(`${network} cannot be used with --mini`)
+        UI.error(`${network} 不能与 --mini 一起使用`)
         process.exitCode = 1
         return
       }
@@ -181,7 +181,7 @@ export const TuiThreadCommand = cmd({
       ["--demo", args.demo !== undefined],
     ].find((entry) => entry[1])?.[0]
     if (unsupported) {
-      UI.error(`${unsupported} requires --mini`)
+      UI.error(`${unsupported} 需要 --mini`)
       process.exitCode = 1
       return
     }
@@ -190,7 +190,7 @@ export const TuiThreadCommand = cmd({
     try {
       const { TuiConfig } = await import("@/config/tui")
       if (args.fork && !args.continue && !args.session) {
-        UI.error("--fork requires --continue or --session")
+        UI.error("--fork 需要 --continue 或 --session")
         process.exitCode = 1
         return
       }
@@ -202,7 +202,7 @@ export const TuiThreadCommand = cmd({
       try {
         process.chdir(next)
       } catch {
-        UI.error("Failed to change directory to " + next)
+        UI.error("切换目录失败：" + next)
         return
       }
       const cwd = Filesystem.resolve(process.cwd())

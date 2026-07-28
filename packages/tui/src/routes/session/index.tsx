@@ -428,7 +428,7 @@ export function Session() {
       sessionID,
     })
     const status = sync.data.session_status[sessionID]
-    if (status?.type === "retry") void DialogAlert.show(dialog, "Retry Error", status.message)
+    if (status?.type === "retry") void DialogAlert.show(dialog, "重试错误", status.message)
   }
 
   function moveFirstChild() {
@@ -457,7 +457,7 @@ export function Session() {
 
   const sessionCommandList = createMemo(() => [
     {
-      title: session()?.share?.url ? "Copy share link" : "Share session",
+      title: session()?.share?.url ? "复制分享链接" : "分享会话",
       value: "session.share",
       suggested: route.type === "session",
       category: "Session",
@@ -469,8 +469,8 @@ export function Session() {
         const copy = (url: string) =>
           clipboard
             .write?.(url)
-            .then(() => toast.show({ message: "Share URL copied to clipboard!", variant: "success" }))
-            .catch(() => toast.show({ message: "Failed to copy URL to clipboard", variant: "error" }))
+            .then(() => toast.show({ message: "分享链接已复制到剪贴板!", variant: "success" }))
+            .catch(() => toast.show({ message: "复制链接到剪贴板失败", variant: "error" }))
         const url = session()?.share?.url
         if (url) {
           await copy(url)
@@ -478,7 +478,7 @@ export function Session() {
           return
         }
         if (!kv.get("share_consent", false)) {
-          const ok = await DialogConfirm.show(dialog, "Share Session", "Are you sure you want to share it?")
+          const ok = await DialogConfirm.show(dialog, "分享会话", "确定要分享此会话吗?")
           if (ok !== true) return
           kv.set("share_consent", true)
         }
@@ -489,7 +489,7 @@ export function Session() {
           .then((res) => copy(res.data!.share!.url))
           .catch((error) => {
             toast.show({
-              message: error instanceof Error ? error.message : "Failed to share session",
+              message: error instanceof Error ? error.message : "分享会话失败",
               variant: "error",
             })
           })
@@ -497,7 +497,7 @@ export function Session() {
       },
     },
     {
-      title: "Rename session",
+      title: "重命名会话",
       value: "session.rename",
       category: "Session",
       slash: {
@@ -508,7 +508,7 @@ export function Session() {
       },
     },
     {
-      title: "Jump to message",
+      title: "跳转到消息",
       value: "session.timeline",
       category: "Session",
       slash: {
@@ -530,7 +530,7 @@ export function Session() {
       },
     },
     {
-      title: "Fork session",
+      title: "分叉会话",
       value: "session.fork",
       category: "Session",
       slash: {
@@ -552,7 +552,7 @@ export function Session() {
       },
     },
     {
-      title: "Compact session",
+      title: "压缩会话",
       value: "session.compact",
       category: "Session",
       slash: {
@@ -564,7 +564,7 @@ export function Session() {
         if (!selectedModel) {
           toast.show({
             variant: "warning",
-            message: "Connect a provider to summarize this session",
+            message: "请先连接一个提供商来摘要此会话",
             duration: 3000,
           })
           return
@@ -578,7 +578,7 @@ export function Session() {
       },
     },
     {
-      title: "Unshare session",
+      title: "取消分享会话",
       value: "session.unshare",
       category: "Session",
       enabled: !!session()?.share?.url,
@@ -590,10 +590,10 @@ export function Session() {
           .unshare({
             sessionID: route.sessionID,
           })
-          .then(() => toast.show({ message: "Session unshared successfully", variant: "success" }))
+          .then(() => toast.show({ message: "会话已成功取消分享", variant: "success" }))
           .catch((error) => {
             toast.show({
-              message: error instanceof Error ? error.message : "Failed to unshare session",
+              message: error instanceof Error ? error.message : "取消分享会话失败",
               variant: "error",
             })
           })
@@ -601,7 +601,7 @@ export function Session() {
       },
     },
     {
-      title: "Undo previous message",
+      title: "撤销上一条消息",
       value: "session.undo",
       category: "Session",
       slash: {
@@ -638,7 +638,7 @@ export function Session() {
       },
     },
     {
-      title: "Redo",
+      title: "重做",
       value: "session.redo",
       category: "Session",
       enabled: !!session()?.revert?.messageID,
@@ -664,7 +664,7 @@ export function Session() {
       },
     },
     {
-      title: sidebarVisible() ? "Hide sidebar" : "Show sidebar",
+      title: sidebarVisible() ? "隐藏侧边栏" : "显示侧边栏",
       value: "session.sidebar.toggle",
       category: "Session",
       run: () => {
@@ -677,7 +677,7 @@ export function Session() {
       },
     },
     {
-      title: conceal() ? "Disable code concealment" : "Enable code concealment",
+      title: conceal() ? "禁用代码折叠" : "启用代码折叠",
       value: "session.toggle.conceal",
       category: "Session",
       run: () => {
@@ -686,7 +686,7 @@ export function Session() {
       },
     },
     {
-      title: showTimestamps() ? "Hide timestamps" : "Show timestamps",
+      title: showTimestamps() ? "隐藏时间戳" : "显示时间戳",
       value: "session.toggle.timestamps",
       category: "Session",
       slash: {
@@ -701,8 +701,8 @@ export function Session() {
     {
       title: (() => {
         const next = nextThinkingMode(thinkingMode())
-        if (next === "hide") return "Collapse thinking"
-        return "Expand thinking"
+        if (next === "hide") return "折叠思考"
+        return "展开思考"
       })(),
       value: "session.toggle.thinking",
       category: "Session",
@@ -716,7 +716,7 @@ export function Session() {
       },
     },
     {
-      title: showDetails() ? "Hide tool details" : "Show tool details",
+      title: showDetails() ? "隐藏工具详情" : "显示工具详情",
       value: "session.toggle.actions",
       category: "Session",
       run: () => {
@@ -725,7 +725,7 @@ export function Session() {
       },
     },
     {
-      title: "Toggle session scrollbar",
+      title: "切换会话滚动条",
       value: "session.toggle.scrollbar",
       category: "Session",
       run: () => {
@@ -734,7 +734,7 @@ export function Session() {
       },
     },
     {
-      title: showGenericToolOutput() ? "Hide generic tool output" : "Show generic tool output",
+      title: showGenericToolOutput() ? "隐藏通用工具输出" : "显示通用工具输出",
       value: "session.toggle.generic_tool_output",
       category: "Session",
       run: () => {
@@ -743,7 +743,7 @@ export function Session() {
       },
     },
     {
-      title: "Page up",
+      title: "向上翻页",
       value: "session.page.up",
       category: "Session",
       hidden: true,
@@ -753,7 +753,7 @@ export function Session() {
       },
     },
     {
-      title: "Page down",
+      title: "向下翻页",
       value: "session.page.down",
       category: "Session",
       hidden: true,
@@ -763,7 +763,7 @@ export function Session() {
       },
     },
     {
-      title: "Line up",
+      title: "向上一行",
       value: "session.line.up",
       category: "Session",
       hidden: true,
@@ -773,7 +773,7 @@ export function Session() {
       },
     },
     {
-      title: "Line down",
+      title: "向下一行",
       value: "session.line.down",
       category: "Session",
       hidden: true,
@@ -783,7 +783,7 @@ export function Session() {
       },
     },
     {
-      title: "Half page up",
+      title: "向上半页",
       value: "session.half.page.up",
       category: "Session",
       hidden: true,
@@ -793,7 +793,7 @@ export function Session() {
       },
     },
     {
-      title: "Half page down",
+      title: "向下半页",
       value: "session.half.page.down",
       category: "Session",
       hidden: true,
@@ -803,7 +803,7 @@ export function Session() {
       },
     },
     {
-      title: "First message",
+      title: "第一条消息",
       value: "session.first",
       category: "Session",
       hidden: true,
@@ -813,7 +813,7 @@ export function Session() {
       },
     },
     {
-      title: "Last message",
+      title: "最后一条消息",
       value: "session.last",
       category: "Session",
       hidden: true,
@@ -823,7 +823,7 @@ export function Session() {
       },
     },
     {
-      title: "Jump to last user message",
+      title: "跳到上一条用户消息",
       value: "session.messages_last_user",
       category: "Session",
       hidden: true,
@@ -854,21 +854,21 @@ export function Session() {
       },
     },
     {
-      title: "Next message",
+      title: "下一条消息",
       value: "session.message.next",
       category: "Session",
       hidden: true,
       run: () => scrollToMessage("next", dialog),
     },
     {
-      title: "Previous message",
+      title: "上一条消息",
       value: "session.message.previous",
       category: "Session",
       hidden: true,
       run: () => scrollToMessage("prev", dialog),
     },
     {
-      title: "Copy last assistant message",
+      title: "复制最后一条助手消息",
       value: "messages.copy",
       category: "Session",
       run: () => {
@@ -877,7 +877,7 @@ export function Session() {
           (msg) => msg.role === "assistant" && (!revertID || msg.id < revertID),
         )
         if (!lastAssistantMessage) {
-          toast.show({ message: "No assistant messages found", variant: "error" })
+          toast.show({ message: "未找到助手消息", variant: "error" })
           dialog.clear()
           return
         }
@@ -885,7 +885,7 @@ export function Session() {
         const parts = sync.data.part[lastAssistantMessage.id] ?? []
         const textParts = parts.filter((part) => part.type === "text")
         if (textParts.length === 0) {
-          toast.show({ message: "No text parts found in last assistant message", variant: "error" })
+          toast.show({ message: "最后一条助手消息中未找到文本内容", variant: "error" })
           dialog.clear()
           return
         }
@@ -896,7 +896,7 @@ export function Session() {
           .trim()
         if (!text) {
           toast.show({
-            message: "No text content found in last assistant message",
+            message: "最后一条助手消息中未找到文本内容",
             variant: "error",
           })
           dialog.clear()
@@ -905,13 +905,13 @@ export function Session() {
 
         clipboard
           .write?.(text)
-          .then(() => toast.show({ message: "Message copied to clipboard!", variant: "success" }))
-          .catch(() => toast.show({ message: "Failed to copy to clipboard", variant: "error" }))
+          .then(() => toast.show({ message: "消息已复制到剪贴板!", variant: "success" }))
+          .catch(() => toast.show({ message: "复制到剪贴板失败", variant: "error" }))
         dialog.clear()
       },
     },
     {
-      title: "Copy session transcript",
+      title: "复制会话记录",
       value: "session.copy",
       category: "Session",
       slash: {
@@ -933,15 +933,15 @@ export function Session() {
             },
           )
           await clipboard.write?.(transcript)
-          toast.show({ message: "Session transcript copied to clipboard!", variant: "success" })
+          toast.show({ message: "会话记录已复制到剪贴板!", variant: "success" })
         } catch {
-          toast.show({ message: "Failed to copy session transcript", variant: "error" })
+          toast.show({ message: "复制会话记录失败", variant: "error" })
         }
         dialog.clear()
       },
     },
     {
-      title: "Export session transcript",
+      title: "导出会话记录",
       value: "session.export",
       category: "Session",
       slash: {
@@ -1007,16 +1007,16 @@ export function Session() {
               await writeExport(filepath, result)
             }
 
-            toast.show({ message: `Session exported to ${filename}`, variant: "success" })
+            toast.show({ message: `会话已导出到 ${filename}`, variant: "success" })
           }
         } catch {
-          toast.show({ message: "Failed to export session", variant: "error" })
+          toast.show({ message: "导出会话失败", variant: "error" })
         }
         dialog.clear()
       },
     },
     {
-      title: "Background subagents",
+      title: "后台子代理",
       value: "session.background",
       category: "Session",
       hidden: true,
@@ -1030,7 +1030,7 @@ export function Session() {
       },
     },
     {
-      title: "Go to child session",
+      title: "转到子会话",
       value: "session.child.first",
       category: "Session",
       hidden: true,
@@ -1040,7 +1040,7 @@ export function Session() {
       },
     },
     {
-      title: "Go to parent session",
+      title: "转到父会话",
       value: "session.parent",
       category: "Session",
       hidden: true,
@@ -1057,7 +1057,7 @@ export function Session() {
       }),
     },
     {
-      title: "Next child session",
+      title: "下一个子会话",
       value: "session.child.next",
       category: "Session",
       hidden: true,
@@ -1068,7 +1068,7 @@ export function Session() {
       }),
     },
     {
-      title: "Previous child session",
+      title: "上一个子会话",
       value: "session.child.previous",
       category: "Session",
       hidden: true,
@@ -2300,7 +2300,7 @@ function Task(props: ToolProps) {
           navigate({ type: "session", sessionID: sessionID()! })
         }
         const status = retry()
-        if (status) void DialogAlert.show(dialog, "Retry Error", status.message)
+        if (status) void DialogAlert.show(dialog, "重试错误", status.message)
       }}
     >
       {content()}
@@ -2578,7 +2578,7 @@ function Question(props: ToolProps) {
 
 function Skill(props: ToolProps) {
   return (
-    <InlineTool icon="→" pending="Loading skill..." complete={stringValue(props.input.name)} part={props.part}>
+    <InlineTool icon="→" pending="加载技能中..." complete={stringValue(props.input.name)} part={props.part}>
       Skill "{stringValue(props.input.name)}"
     </InlineTool>
   )

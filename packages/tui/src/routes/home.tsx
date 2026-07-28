@@ -15,7 +15,7 @@ import { HomeSessionDestinationProvider } from "./home/session-destination"
 
 let once = false
 const placeholder = {
-  normal: ["Fix a TODO in the codebase", "What is the tech stack of this project?", "Fix broken tests"],
+  normal: ["修复代码中的 TODO", "这个项目使用了哪些技术栈？", "修复失败的测试"],
   shell: ["ls -la", "git status", "pwd"],
 }
 

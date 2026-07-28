@@ -446,7 +446,7 @@ function ensureBlockerTab(
 
     const next = {
       ...current,
-      description: kind === "permission" ? "Pending permission" : "Pending question",
+      description: kind === "permission" ? "待处理权限" : "待回答问题",
       status: "running" as const,
       title: current.title ?? title,
       lastUpdatedAt: Date.now(),
@@ -464,7 +464,7 @@ function ensureBlockerTab(
     partID: `bootstrap:${sessionID}`,
     callID: `bootstrap:${sessionID}`,
     label: text(title) ?? Locale.titlecase(kind),
-    description: kind === "permission" ? "Pending permission" : "Pending question",
+    description: kind === "permission" ? "待处理权限" : "待回答问题",
     status: "running",
     lastUpdatedAt: Date.now(),
   })

@@ -143,7 +143,7 @@ export function RunFooterSubagentBody(props: {
               </text>
               <Show when={props.total() > 1 && props.index() > 0}>
                 <text fg={footer().muted} wrapMode="none" truncate flexShrink={0}>
-                  {props.index()} of {props.total()}
+                  {props.index()} / {props.total()}
                 </text>
               </Show>
             </box>
@@ -164,7 +164,7 @@ export function RunFooterSubagentBody(props: {
               rows()
             ) : (
               <text fg={footer().muted} wrapMode="word">
-                No subagent activity yet
+                暂无子代理活动
               </text>
             )}
           </box>

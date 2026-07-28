@@ -71,7 +71,7 @@ export function DialogWorkspaceList() {
       setRemoving(undefined)
       toast.show({
         variant: "error",
-        title: "Failed to delete workspace",
+        title: "删除工作区失败",
         message: errorMessage(result.error),
       })
       return
@@ -103,7 +103,7 @@ export function DialogWorkspaceList() {
       actions={[
         {
           command: "session.delete",
-          title: "delete",
+          title: "删除",
           onTrigger: (option) => void remove(option.value.workspace),
         },
       ]}

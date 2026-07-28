@@ -267,7 +267,7 @@ export function formatUnknownError(error: unknown): string {
     }
   }
 
-  return "unknown error"
+  return "未知错误"
 }
 
 function sameView(a: FooterView, b: FooterView) {
@@ -550,7 +550,7 @@ function createLayer(input: StreamInput) {
             return next
           }
 
-          return yield* Effect.fail(new Error("no primary agent available for shell mode"))
+          return yield* Effect.fail(new Error("Shell 模式下没有可用的主代理"))
         })
 
         const recoverQuestion = Effect.fn("RunStreamTransport.recoverQuestion")(function* (partID: string) {
@@ -1077,7 +1077,7 @@ function createLayer(input: StreamInput) {
             })
             input.footer.append({
               kind: "error",
-              text: "resize replay failed; disabled for this session",
+              text: "调整大小重放失败；此会话已禁用",
               phase: "start",
               source: "system",
             })
@@ -1109,7 +1109,7 @@ function createLayer(input: StreamInput) {
             })
             input.footer.append({
               kind: "error",
-              text: "resize replay failed; disabled for this session",
+              text: "调整大小重放失败；此会话已禁用",
               phase: "start",
               source: "system",
             })
@@ -1137,7 +1137,7 @@ function createLayer(input: StreamInput) {
                 }
 
                 if (isMatchingDisposeEvent(item, input.directory)) {
-                  yield* fail(new Error("instance disposed"))
+                  yield* fail(new Error("实例已释放"))
                   yield* closeScope()
                   return
                 }
@@ -1173,7 +1173,7 @@ function createLayer(input: StreamInput) {
             Effect.ensuring(
               Effect.gen(function* () {
                 if (!abort.signal.aborted && !state.fault) {
-                  yield* fail(new Error("global event stream closed"))
+                  yield* fail(new Error("全局事件流已关闭"))
                 }
                 closeStream()
               }),
@@ -1195,7 +1195,7 @@ function createLayer(input: StreamInput) {
           }
 
           if (state.wait) {
-            yield* Effect.fail(new Error("prompt already running"))
+            yield* Effect.fail(new Error("提示已在运行中"))
             return
           }
 
@@ -1347,7 +1347,7 @@ function createLayer(input: StreamInput) {
               if (!input.footer.isClosed && !state.data.announced) {
                 input.trace?.write("ui.patch", {
                   phase: "running",
-                  status: "waiting for assistant",
+                  status: "等待助手响应",
                 })
                 input.footer.event({
                   type: "turn.wait",

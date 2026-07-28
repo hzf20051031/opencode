@@ -71,7 +71,7 @@ export function DialogStash(props: { onSelect: (entry: StashEntry) => void }) {
       actions={[
         {
           command: "stash.delete",
-          title: "delete",
+          title: "删除",
           onTrigger: (option) => {
             if (toDelete() === option.value) {
               stash.remove(option.value)

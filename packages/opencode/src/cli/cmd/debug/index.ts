@@ -18,7 +18,7 @@ import { V2Command } from "./v2"
 
 export const DebugCommand = cmd({
   command: "debug",
-  describe: "debugging and troubleshooting tools",
+  describe: "调试和故障排查工具",
   builder: (yargs) =>
     yargs
       .command(ConfigCommand)
@@ -40,7 +40,7 @@ export const DebugCommand = cmd({
 
 const WaitCommand = effectCmd({
   command: "wait",
-  describe: "wait indefinitely (for debugging)",
+  describe: "持续等待（用于调试）",
   handler: Effect.fn("Cli.debug.wait")(function* () {
     yield* Effect.sleep(Duration.days(1))
   }),
@@ -48,7 +48,7 @@ const WaitCommand = effectCmd({
 
 const InfoCommand = effectCmd({
   command: "info",
-  describe: "show debug information",
+  describe: "显示调试信息",
   handler: Effect.fn("Cli.debug.info")(function* () {
     const { Config } = yield* Effect.promise(() => import("@/config/config"))
     const { ConfigPlugin } = yield* Effect.promise(() => import("@/config/plugin"))
@@ -58,16 +58,16 @@ const InfoCommand = effectCmd({
       : undefined
     const terminal = [termProgram, process.env.TERM].filter((item): item is string => Boolean(item)).join(" / ")
 
-    console.log(`opencode version: ${InstallationVersion}`)
-    console.log(`os: ${os.type()} ${os.release()} ${os.arch()}`)
-    console.log(`terminal: ${terminal || "unknown"}`)
-    console.log("plugins:")
+    console.log(`opencode 版本：${InstallationVersion}`)
+    console.log(`操作系统：${os.type()} ${os.release()} ${os.arch()}`)
+    console.log(`终端：${terminal || "未知"}`)
+    console.log("插件：")
     if (Flag.OPENCODE_PURE) {
-      console.log("external plugins disabled (--pure)")
+      console.log("外部插件已禁用 (--pure)")
       return
     }
     if (!config.plugin_origins?.length) {
-      console.log("none")
+      console.log("无")
       return
     }
     for (const plugin of config.plugin_origins) {
@@ -78,7 +78,7 @@ const InfoCommand = effectCmd({
 
 const PathsCommand = cmd({
   command: "paths",
-  describe: "show global paths (data, config, cache, state)",
+  describe: "显示全局路径（数据、配置、缓存、状态）",
   handler() {
     for (const [key, value] of Object.entries(Global.Path)) {
       console.log(key.padEnd(10), value)

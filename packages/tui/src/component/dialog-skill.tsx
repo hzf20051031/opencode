@@ -51,7 +51,7 @@ export function DialogSkill(props: DialogSkillProps) {
   return (
     <DialogSelect
       title="Skills"
-      placeholder="Search skills..."
+      placeholder="搜索技能..."
       options={options()}
       renderFilter={!showError()}
       locked={showError()}

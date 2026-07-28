@@ -32,31 +32,31 @@ const AVAILABLE_PERMISSIONS = [
 
 const AgentCreateCommand = effectCmd({
   command: "create",
-  describe: "create a new agent",
+  describe: "创建新 agent",
   builder: (yargs: Argv) =>
     yargs
       .option("path", {
         type: "string",
-        describe: "directory path to generate the agent file",
+        describe: "生成 agent 文件的目录路径",
       })
       .option("description", {
         type: "string",
-        describe: "what the agent should do",
+        describe: "agent 的用途",
       })
       .option("mode", {
         type: "string",
-        describe: "agent mode",
+        describe: "agent 模式",
         choices: ["all", "primary", "subagent"] as const,
       })
       .option("permissions", {
         type: "string",
         alias: ["tools"],
-        describe: `comma-separated list of permissions to allow (default: all). Available: "${AVAILABLE_PERMISSIONS.join(", ")}"`,
+        describe: `允许的权限列表，逗号分隔（默认：全部）。可用："${AVAILABLE_PERMISSIONS.join(", ")}"`,
       })
       .option("model", {
         type: "string",
         alias: ["m"],
-        describe: "model to use in the format of provider/model",
+        describe: "使用的模型，格式为 provider/model",
       }),
   handler: Effect.fn("Cli.agent.create")(function* (args) {
     const { InstanceRef } = yield* Effect.promise(() => import("@/effect/instance-ref"))
@@ -78,7 +78,7 @@ const AgentCreateCommand = effectCmd({
 
       if (!isFullyNonInteractive) {
         UI.empty()
-        prompts.intro("Create agent")
+        prompts.intro("创建 Agent")
       }
 
       const project = ctx.project
@@ -91,15 +91,15 @@ const AgentCreateCommand = effectCmd({
         let scope: "global" | "project" = "global"
         if (project.vcs === "git") {
           const scopeResult = await prompts.select({
-            message: "Location",
+            message: "位置",
             options: [
               {
-                label: "Current project",
+                label: "当前项目",
                 value: "project" as const,
                 hint: ctx.worktree,
               },
               {
-                label: "Global",
+                label: "全局",
                 value: "global" as const,
                 hint: Global.Path.config,
               },
@@ -117,9 +117,9 @@ const AgentCreateCommand = effectCmd({
         description = cliDescription
       } else {
         const query = await prompts.text({
-          message: "Description",
-          placeholder: "What should this agent do?",
-          validate: (x) => (x && x.length > 0 ? undefined : "Required"),
+          message: "描述",
+          placeholder: "该 Agent 应该做什么？",
+          validate: (x) => (x && x.length > 0 ? undefined : "必填"),
         })
         if (prompts.isCancel(query)) throw new UI.CancelledError()
         description = query
@@ -127,14 +127,14 @@ const AgentCreateCommand = effectCmd({
 
       // Generate agent
       const spinner = prompts.spinner()
-      spinner.start("Generating agent configuration...")
+      spinner.start("正在生成 Agent 配置...")
       const model = args.model ? Provider.parseModel(args.model) : undefined
       const generated = await runLocalEffect(agentSvc.generate({ description, model })).catch((error) => {
-        spinner.stop(`LLM failed to generate agent: ${error.message}`, 1)
+        spinner.stop(`LLM 生成 agent 失败：${error.message}`, 1)
         if (isFullyNonInteractive) process.exit(1)
         throw new UI.CancelledError()
       })
-      spinner.stop(`Agent ${generated.identifier} generated`)
+      spinner.stop(`Agent ${generated.identifier} 已生成`)
 
       // Select permissions to allow
       let selected: string[]
@@ -142,7 +142,7 @@ const AgentCreateCommand = effectCmd({
         selected = perms ? perms.split(",").map((t) => t.trim()) : AVAILABLE_PERMISSIONS
       } else {
         const result = await prompts.multiselect({
-          message: "Select permissions to allow (Space to toggle)",
+          message: "选择允许的权限（空格切换）",
           options: AVAILABLE_PERMISSIONS.map((permission) => ({
             label: permission,
             value: permission,
@@ -159,22 +159,22 @@ const AgentCreateCommand = effectCmd({
         mode = cliMode
       } else {
         const modeResult = await prompts.select({
-          message: "Agent mode",
+          message: "Agent 模式",
           options: [
             {
               label: "All",
               value: "all" as const,
-              hint: "Can function in both primary and subagent roles",
+              hint: "可在主代理和子代理两种角色中运行",
             },
             {
               label: "Primary",
               value: "primary" as const,
-              hint: "Acts as a primary/main agent",
+              hint: "作为主代理运行",
             },
             {
               label: "Subagent",
               value: "subagent" as const,
-              hint: "Can be used as a subagent by other agents",
+              hint: "可被其他 agent 作为子代理使用",
             },
           ],
           initialValue: "all" as const,
@@ -212,10 +212,10 @@ const AgentCreateCommand = effectCmd({
 
       if (await Filesystem.exists(filePath)) {
         if (isFullyNonInteractive) {
-          console.error(`Error: Agent file already exists: ${filePath}`)
+          console.error(`错误：Agent 文件已存在：${filePath}`)
           process.exit(1)
         }
-        prompts.log.error(`Agent file already exists: ${filePath}`)
+        prompts.log.error(`Agent 文件已存在：${filePath}`)
         throw new UI.CancelledError()
       }
 
@@ -224,8 +224,8 @@ const AgentCreateCommand = effectCmd({
       if (isFullyNonInteractive) {
         console.log(filePath)
       } else {
-        prompts.log.success(`Agent created: ${filePath}`)
-        prompts.outro("Done")
+      prompts.log.success(`Agent 已创建：${filePath}`)
+      prompts.outro("完成")
       }
     })
   }),
@@ -233,7 +233,7 @@ const AgentCreateCommand = effectCmd({
 
 const AgentListCommand = effectCmd({
   command: "list",
-  describe: "list all available agents",
+  describe: "列出所有可用 agent",
   handler: Effect.fn("Cli.agent.list")(function* () {
     const { Agent } = yield* Effect.promise(() => import("../../agent/agent"))
     const agents = yield* Agent.Service.use((svc) => svc.list())
@@ -253,7 +253,7 @@ const AgentListCommand = effectCmd({
 
 export const AgentCommand = cmd({
   command: "agent",
-  describe: "manage agents",
+  describe: "管理 agent",
   builder: (yargs) => yargs.command(AgentCreateCommand).command(AgentListCommand).demandCommand(),
   async handler() {},
 })

@@ -66,9 +66,9 @@ function reasoningBody(raw: string): RunEntryBody {
 
   const lead = clean.match(/^\n+/)?.[0] ?? ""
   const body = lead ? clean.slice(lead.length) : clean
-  const mark = "Thinking:"
+  const mark = "思考:"
   if (body.startsWith(mark)) {
-    return codeBody(`${lead}_Thinking:_ ${body.slice(mark.length).trimStart()}`, "markdown")
+    return codeBody(`${lead}_思考：_ ${body.slice(mark.length).trimStart()}`, "markdown")
   }
 
   return codeBody(clean, "markdown")
@@ -183,7 +183,7 @@ export function entryBody(commit: StreamCommit): RunEntryBody {
     }
 
     if (commit.phase === "final") {
-      return commit.interrupted ? textBody("assistant interrupted") : RUN_ENTRY_NONE
+      return commit.interrupted ? textBody("助手已中断") : RUN_ENTRY_NONE
     }
 
     return markdownBody(raw)
@@ -195,7 +195,7 @@ export function entryBody(commit: StreamCommit): RunEntryBody {
     }
 
     if (commit.phase === "final") {
-      return commit.interrupted ? textBody("reasoning interrupted") : RUN_ENTRY_NONE
+      return commit.interrupted ? textBody("推理已中断") : RUN_ENTRY_NONE
     }
 
     return reasoningBody(raw)

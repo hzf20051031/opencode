@@ -6,10 +6,10 @@ export function DialogSubagent(props: { sessionID: string }) {
 
   return (
     <DialogSelect
-      title="Subagent Actions"
+      title="子代理操作"
       options={[
         {
-          title: "Open",
+          title: "打开",
           value: "subagent.view",
           description: "the subagent's session",
           onSelect: (dialog) => {

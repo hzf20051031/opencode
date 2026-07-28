@@ -62,18 +62,18 @@ export function RunQuestionBody(props: {
   const narrow = createMemo(() => footerWidthPolicy(dims().width).dialog.narrow)
   const verb = createMemo(() => {
     if (confirm()) {
-      return "submit"
+      return "提交"
     }
 
     if (info()?.multiple) {
-      return "toggle"
+      return "切换"
     }
 
     if (single()) {
-      return "submit"
+      return "提交"
     }
 
-    return "confirm"
+    return "确认"
   })
   let area: TextareaRenderable | undefined
 
@@ -309,7 +309,7 @@ export function RunQuestionBody(props: {
                 if (!disabled()) setTab(props.request.questions.length)
               }}
             >
-              <text fg={confirm() ? props.theme.surface : props.theme.muted}>Confirm</text>
+              <text fg={confirm() ? props.theme.surface : props.theme.muted}>确认</text>
             </box>
           </box>
         </Show>
@@ -330,7 +330,7 @@ export function RunQuestionBody(props: {
               >
                 <box width="100%" flexDirection="column" gap={1}>
                   <box paddingLeft={1}>
-                    <text fg={props.theme.text}>Review</text>
+                    <text fg={props.theme.text}>审阅</text>
                   </box>
                   <For each={props.request.questions}>
                     {(item, index) => {
@@ -341,7 +341,7 @@ export function RunQuestionBody(props: {
                           <text wrapMode="word">
                             <span style={{ fg: props.theme.muted }}>{item.header}:</span>{" "}
                             <span style={{ fg: answered() ? props.theme.text : props.theme.error }}>
-                              {answered() ? value() : "(not answered)"}
+                              {answered() ? value() : "（未回答）"}
                             </span>
                           </text>
                         </box>
@@ -357,7 +357,7 @@ export function RunQuestionBody(props: {
             <box>
               <text fg={props.theme.text} wrapMode="word">
                 {info()?.question}
-                {info()?.multiple ? " (select all that apply)" : ""}
+                {info()?.multiple ? " （可多选）" : ""}
               </text>
             </box>
 
@@ -453,8 +453,8 @@ export function RunQuestionBody(props: {
                             fg={other() ? props.theme.highlight : picked() ? props.theme.success : props.theme.text}
                           >
                             {info()?.multiple
-                              ? `[${picked() ? "✓" : " "}] Type your own answer`
-                              : "Type your own answer"}
+                              ? `[${picked() ? "✓" : " "}] 输入自定义答案`
+                              : "输入自定义答案"}
                           </text>
                         </box>
                         <Show when={!info()?.multiple}>
@@ -479,7 +479,7 @@ export function RunQuestionBody(props: {
                             minHeight={1}
                             maxHeight={4}
                             wrapMode="word"
-                            placeholder="Type your own answer"
+                            placeholder="输入自定义答案"
                             placeholderColor={props.theme.muted}
                             textColor={props.theme.text}
                             focusedTextColor={props.theme.text}
@@ -525,7 +525,7 @@ export function RunQuestionBody(props: {
           when={!disabled()}
           fallback={
             <text fg={props.theme.muted} wrapMode="word">
-              Waiting for question event...
+              等待问题事件...
             </text>
           }
         >
@@ -540,10 +540,10 @@ export function RunQuestionBody(props: {
               fallback={
                 <>
                   <text fg={props.theme.text}>
-                    enter <span style={{ fg: props.theme.muted }}>save</span>
+                    enter <span style={{ fg: props.theme.muted }}>保存</span>
                   </text>
                   <text fg={props.theme.text}>
-                    esc <span style={{ fg: props.theme.muted }}>cancel</span>
+                    esc <span style={{ fg: props.theme.muted }}>取消</span>
                   </text>
                 </>
               }
@@ -555,14 +555,14 @@ export function RunQuestionBody(props: {
               </Show>
               <Show when={!confirm()}>
                 <text fg={props.theme.text}>
-                  {"↑↓"} <span style={{ fg: props.theme.muted }}>select</span>
+                  {"↑↓"} <span style={{ fg: props.theme.muted }}>选择</span>
                 </text>
               </Show>
               <text fg={props.theme.text}>
                 enter <span style={{ fg: props.theme.muted }}>{verb()}</span>
               </text>
               <text fg={props.theme.text}>
-                esc <span style={{ fg: props.theme.muted }}>dismiss</span>
+                esc <span style={{ fg: props.theme.muted }}>关闭</span>
               </text>
             </Show>
           </box>

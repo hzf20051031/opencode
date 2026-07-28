@@ -52,7 +52,7 @@ export function formatMessage(
   let result = ""
 
   if (msg.role === "user") {
-    result += `## User\n\n`
+    result += `## 用户\n\n`
   } else {
     result += formatAssistantHeader(msg, options.assistantMetadata, providers ?? options.providers)
   }
@@ -70,7 +70,7 @@ export function formatAssistantHeader(
   providers?: Provider[] | ReadonlyMap<string, Provider>,
 ): string {
   if (!includeMetadata) {
-    return `## Assistant\n\n`
+    return `## 助手\n\n`
   }
 
   const duration =
@@ -78,7 +78,7 @@ export function formatAssistantHeader(
 
   const modelName = Model.name(providers, msg.providerID, msg.modelID)
 
-  return `## Assistant (${Locale.titlecase(msg.agent)} · ${modelName}${duration ? ` · ${duration}` : ""})\n\n`
+  return `## 助手 (${Locale.titlecase(msg.agent)} · ${modelName}${duration ? ` · ${duration}` : ""})\n\n`
 }
 
 export function formatPart(part: Part, options: TranscriptOptions): string {
@@ -88,21 +88,21 @@ export function formatPart(part: Part, options: TranscriptOptions): string {
 
   if (part.type === "reasoning") {
     if (options.thinking) {
-      return `_Thinking:_\n\n${part.text}\n\n`
+      return `_思考：_\n\n${part.text}\n\n`
     }
     return ""
   }
 
   if (part.type === "tool") {
-    let result = `**Tool: ${part.tool}**\n`
+    let result = `**工具：${part.tool}**\n`
     if (options.toolDetails && part.state.input) {
-      result += `\n**Input:**\n\`\`\`json\n${JSON.stringify(part.state.input, null, 2)}\n\`\`\`\n`
+      result += `\n**输入：**\n\`\`\`json\n${JSON.stringify(part.state.input, null, 2)}\n\`\`\`\n`
     }
     if (options.toolDetails && part.state.status === "completed" && part.state.output) {
-      result += `\n**Output:**\n\`\`\`\n${part.state.output}\n\`\`\`\n`
+      result += `\n**输出：**\n\`\`\`\n${part.state.output}\n\`\`\`\n`
     }
     if (options.toolDetails && part.state.status === "error" && part.state.error) {
-      result += `\n**Error:**\n\`\`\`\n${part.state.error}\n\`\`\`\n`
+      result += `\n**错误：**\n\`\`\`\n${part.state.error}\n\`\`\`\n`
     }
     result += `\n`
     return result

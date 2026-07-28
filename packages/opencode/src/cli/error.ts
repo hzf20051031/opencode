@@ -47,7 +47,7 @@ export function FormatError(input: unknown): string | undefined {
   // MCPFailed: { name: string }
   if (NamedError.hasName(input, "MCPFailed")) {
     const data = isRecord(input) && isRecord(input.data) ? stringField(input.data, "name") : undefined
-    return `MCP server "${data}" failed. Note, opencode does not support MCP authentication yet.`
+    return `MCP 服务器 "${data}" 启动失败。注意，opencode 目前不支持 MCP 认证。`
   }
 
   // AccountServiceError, AccountTransportError: TaggedErrorClass
@@ -62,30 +62,30 @@ export function FormatError(input: unknown): string | undefined {
       ? providerModelNotFound.suggestions.filter((x) => typeof x === "string")
       : []
     return [
-      `Model not found: ${stringField(providerModelNotFound, "providerID")}/${stringField(providerModelNotFound, "modelID")}`,
-      ...(suggestions.length ? ["Did you mean: " + suggestions.join(", ")] : []),
-      `Try: \`opencode models\` to list available models`,
-      `Or check your config (opencode.json) provider/model names`,
+      `未找到模型：${stringField(providerModelNotFound, "providerID")}/${stringField(providerModelNotFound, "modelID")}`,
+      ...(suggestions.length ? ["您是否想用：" + suggestions.join(", ")] : []),
+      `尝试：\`opencode models\` 列出可用模型`,
+      `或检查您的配置文件（opencode.json）中的 provider/model 名称`,
     ].join("\n")
   }
 
   // ProviderInitError: { providerID: string }
   const providerInit = configData(input, "ProviderInitError")
   if (providerInit) {
-    return `Failed to initialize provider "${stringField(providerInit, "providerID")}". Check credentials and configuration.`
+    return `初始化提供商 "${stringField(providerInit, "providerID")}" 失败。请检查凭证和配置。`
   }
 
   // ConfigJsonError: { path: string, message?: string }
   const configJson = configData(input, "ConfigJsonError")
   if (configJson) {
     const message = stringField(configJson, "message")
-    return `Config file at ${stringField(configJson, "path")} is not valid JSON(C)` + (message ? `: ${message}` : "")
+    return `${stringField(configJson, "path")} 处的配置文件不是有效的 JSON(C)` + (message ? `：${message}` : "")
   }
 
   // ConfigDirectoryTypoError: { dir: string, path: string, suggestion: string }
   const configDirectoryTypo = configData(input, "ConfigDirectoryTypoError")
   if (configDirectoryTypo) {
-    return `Directory "${stringField(configDirectoryTypo, "dir")}" in ${stringField(configDirectoryTypo, "path")} is not valid. Rename the directory to "${stringField(configDirectoryTypo, "suggestion")}" or remove it. This is a common typo.`
+    return `${stringField(configJson, "path")} 中的目录 "${stringField(configDirectoryTypo, "dir")}" 无效。请将目录重命名为 "${stringField(configDirectoryTypo, "suggestion")}" 或删除它。这是一个常见的拼写错误。`
   }
 
   // ConfigFrontmatterError: { message: string }
@@ -100,9 +100,9 @@ export function FormatError(input: unknown): string | undefined {
     const url = stringField(remoteAuth, "url")
     const remote = stringField(remoteAuth, "remote")
     return [
-      `Failed to load remote config${remote ? ` from ${remote}` : ""}: the server returned a login page instead of JSON.`,
-      `Authentication is missing or has expired (the endpoint is likely behind an SSO or identity-aware proxy).`,
-      ...(url ? [`Run \`opencode auth login ${url}\` to re-authenticate.`] : []),
+      `加载远程配置失败${remote ? `（来自 ${remote}）` : ""}：服务器返回的是登录页面而非 JSON。`,
+      `认证缺失或已过期（该端点可能在 SSO 或身份感知代理后面）。`,
+      ...(url ? [`运行 \`opencode auth login ${url}\` 重新认证。`] : []),
     ].join("\n")
   }
 
@@ -113,7 +113,7 @@ export function FormatError(input: unknown): string | undefined {
     const message = stringField(configInvalid, "message")
     const issues = configIssues(configInvalid)
     return [
-      `Configuration is invalid${path && path !== "config" ? ` at ${path}` : ""}` + (message ? `: ${message}` : ""),
+      `配置无效${path && path !== "config" ? `（位置：${path}）` : ""}` + (message ? `：${message}` : ""),
       ...issues.map((issue) => "↳ " + issue.message + " " + issue.path.join(".")),
     ].join("\n")
   }

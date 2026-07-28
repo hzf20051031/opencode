@@ -202,10 +202,10 @@ function span(state: ToolDict): string {
 function fail(ctx: ToolFrame): string {
   const error = toolError(ctx)
   if (error) {
-    return `✖ ${ctx.name} failed: ${error}`
+    return `✖ ${ctx.name} 失败: ${error}`
   }
 
-  return `✖ ${ctx.name} failed`
+  return `✖ ${ctx.name} 失败`
 }
 
 function toolError(ctx: ToolFrame): string {
@@ -241,10 +241,10 @@ function fallbackFinal(ctx: ToolFrame): string {
 
   const time = span(ctx.state)
   if (!time) {
-    return `${ctx.name} completed`
+    return `${ctx.name} 已完成`
   }
 
-  return `${ctx.name} completed · ${time}`
+  return `${ctx.name} 已完成 · ${time}`
 }
 
 export function toolPath(input?: string, opts: { home?: boolean } = {}): string {
@@ -273,7 +273,7 @@ export function toolPath(input?: string, opts: { home?: boolean } = {}): string 
 }
 
 function fallbackInline(ctx: ToolFrame): ToolInline {
-  const title = text(ctx.state.title) || (Object.keys(ctx.input).length > 0 ? JSON.stringify(ctx.input) : "Unknown")
+  const title = text(ctx.state.title) || (Object.keys(ctx.input).length > 0 ? JSON.stringify(ctx.input) : "未知")
 
   return {
     icon: "⚙",
@@ -290,7 +290,7 @@ function runGlob(p: ToolProps<typeof GlobTool>): ToolInline {
   const title = `Glob "${p.input.pattern ?? ""}"`
   const suffix = root ? `in ${toolPath(root)}` : ""
   const matches = p.metadata.count
-  const description = matches === undefined ? suffix : `${suffix}${suffix ? " · " : ""}${count(matches, "match")}`
+  const description = matches === undefined ? suffix : `${suffix}${suffix ? " · " : ""}${count(matches, "项")}`
   return {
     icon: "✱",
     title,
@@ -303,7 +303,7 @@ function runGrep(p: ToolProps<typeof GrepTool>): ToolInline {
   const title = `Grep "${p.input.pattern ?? ""}"`
   const suffix = root ? `in ${toolPath(root)}` : ""
   const matches = p.metadata.matches
-  const description = matches === undefined ? suffix : `${suffix}${suffix ? " · " : ""}${count(matches, "match")}`
+  const description = matches === undefined ? suffix : `${suffix}${suffix ? " · " : ""}${count(matches, "项")}`
   return {
     icon: "✱",
     title,
@@ -405,7 +405,7 @@ function runPatch(p: ToolProps<typeof ApplyPatchTool>): ToolInline {
   if (files === 0) {
     return {
       icon: "%",
-      title: "Patch",
+      title: "补丁",
     }
   }
 
@@ -426,7 +426,7 @@ function runQuestion(p: ToolProps<typeof QuestionTool>): ToolInline {
 function runInvalid(p: ToolProps<typeof InvalidTool>): ToolInline {
   return {
     icon: "✗",
-    title: text(p.frame.state.title) || "Invalid Tool",
+    title: text(p.frame.state.title) || "无效工具",
     mode: "block",
     body: p.frame.status === "completed" ? text(p.frame.state.output) : undefined,
   }
@@ -473,7 +473,7 @@ function runLsp(p: ToolProps<typeof LspTool>): ToolInline {
 function runPlanExit(p: ToolProps<typeof PlanExitTool>): ToolInline {
   return {
     icon: "→",
-    title: text(p.frame.state.title) || "Switching to build agent",
+    title: text(p.frame.state.title) || "切换到构建 agent",
     mode: "block",
     body: p.frame.status === "completed" ? text(p.frame.state.output) : undefined,
   }
@@ -485,16 +485,16 @@ function patchTitle(file: PatchFile): string {
   const rel = file.relativePath
   const from = file.filePath
   if (file.type === "add") {
-    return `# Created ${rel || toolPath(from)}`
+    return `# 已创建 ${rel || toolPath(from)}`
   }
   if (file.type === "delete") {
-    return `# Deleted ${rel || toolPath(from)}`
+    return `# 已删除 ${rel || toolPath(from)}`
   }
   if (file.type === "move") {
-    return `# Moved ${toolPath(from)} -> ${rel || toolPath(file.movePath)}`
+    return `# 已移动 ${toolPath(from)} -> ${rel || toolPath(file.movePath)}`
   }
 
-  return `# Patched ${rel || toolPath(from)}`
+  return `# 已修补 ${rel || toolPath(from)}`
 }
 
 function snapWrite(p: ToolProps<typeof WriteTool>): ToolSnapshot | undefined {
@@ -506,7 +506,7 @@ function snapWrite(p: ToolProps<typeof WriteTool>): ToolSnapshot | undefined {
 
   return {
     kind: "code",
-    title: `# Wrote ${toolPath(file)}`,
+    title: `# 已写入 ${toolPath(file)}`,
     content,
     file,
   }
@@ -569,7 +569,7 @@ function snapPatch(p: ToolProps<typeof ApplyPatchTool>): ToolSnapshot | undefine
 }
 
 function snapTask(p: ToolProps<typeof TaskTool>): ToolSnapshot {
-  const kind = Locale.titlecase(p.input.subagent_type || "general")
+  const kind = Locale.titlecase(p.input.subagent_type || "通用")
   const desc = p.input.description
   const title = text(p.frame.state.title)
   const rows = [desc || title].filter((item): item is string => Boolean(item))
@@ -610,12 +610,12 @@ function snapQuestion(p: ToolProps<typeof QuestionTool>): ToolSnapshot {
     const answer = list<string>(answers[i]).filter((entry) => typeof entry === "string")
     return {
       question: item.question || `Question ${i + 1}`,
-      answer: answer.length > 0 ? answer.join(", ") : "(no answer)",
+      answer: answer.length > 0 ? answer.join(", ") : "(未回答)",
     }
   })
 
   return {
-    kind: "question",
+    kind: "问题",
     items,
     tail: "",
   }
@@ -631,10 +631,10 @@ function scrollBashStart(p: ToolProps<typeof BashTool>): string {
   }
 
   if (!cmd) {
-    return dir ? `# Running in ${dir}` : ""
+    return dir ? `# 运行于 ${dir}` : ""
   }
 
-  return `# Running in ${dir}\n$ ${cmd}`
+  return `# 运行于 ${dir}\n$ ${cmd}`
 }
 
 function scrollBashProgress(p: ToolProps<typeof BashTool>): string {
@@ -675,20 +675,20 @@ function scrollBashFinal(p: ToolProps<typeof BashTool>): string {
   const time = span(p.frame.state)
   if (code === undefined) {
     if (!time) {
-      return "bash completed"
+      return "bash 已完成"
     }
 
-    return `bash completed · ${time}`
+    return `bash 已完成 · ${time}`
   }
 
-  return `bash completed (exit ${code})${time ? ` · ${time}` : ""}`
+  return `bash 已完成 (退出码 ${code})${time ? ` · ${time}` : ""}`
 }
 
 function scrollReadStart(p: ToolProps<typeof ReadTool>): string {
   const file = toolPath(p.input.filePath)
   const extra = info(p.frame.input, ["filePath"])
   const tail = extra ? ` ${extra}` : ""
-  return `→ Read ${file}${tail}`.trim()
+  return `→ 读取 ${file}${tail}`.trim()
 }
 
 function scrollWriteStart(_: ToolProps<typeof WriteTool>): string {
@@ -709,18 +709,18 @@ function patchLine(file: PatchFile): string {
   const from = file.filePath
 
   if (type === "add") {
-    return `+ Created ${rel || toolPath(from)}`
+    return `+ 已创建 ${rel || toolPath(from)}`
   }
 
   if (type === "delete") {
-    return `- Deleted ${rel || toolPath(from)}`
+    return `- 已删除 ${rel || toolPath(from)}`
   }
 
   if (type === "move") {
-    return `→ Moved ${toolPath(from)} → ${rel || toolPath(file.movePath)}`
+    return `→ 已移动 ${toolPath(from)} → ${rel || toolPath(file.movePath)}`
   }
 
-  return `~ Patched ${rel || toolPath(from)}`
+  return `~ 已修补 ${rel || toolPath(from)}`
 }
 
 function scrollPatchFinal(p: ToolProps<typeof ApplyPatchTool>): string {
@@ -779,7 +779,7 @@ function scrollTaskFinal(p: ToolProps<typeof TaskTool>): string {
     return fail(p.frame)
   }
 
-  const kind = Locale.titlecase(p.input.subagent_type || "general")
+  const kind = Locale.titlecase(p.input.subagent_type || "通用")
   const row = p.input.description || text(p.frame.state.title)
   if (!row) {
     return `# ${kind} Task`
@@ -797,7 +797,7 @@ function scrollTodoFinal(p: ToolProps<typeof TodoWriteTool>): string {
   const time = span(p.frame.state)
   if (items.length === 0) {
     if (!time) {
-      return "0 todos"
+      return "0 项待办"
     }
 
     return `0 todos · ${time}`
@@ -806,15 +806,15 @@ function scrollTodoFinal(p: ToolProps<typeof TodoWriteTool>): string {
   const doneN = items.filter((item) => item.status === "completed").length
   const runN = items.filter((item) => item.status === "in_progress").length
   const left = items.length - doneN - runN
-  const tail = [`${items.length} total`]
+  const tail = [`${items.length} 共`]
   if (doneN > 0) {
-    tail.push(`${doneN} done`)
+    tail.push(`${doneN} 已完成`)
   }
   if (runN > 0) {
-    tail.push(`${runN} active`)
+    tail.push(`${runN} 进行中`)
   }
   if (left > 0) {
-    tail.push(`${left} pending`)
+    tail.push(`${left} 待处理`)
   }
 
   if (time) {
@@ -834,7 +834,7 @@ function scrollQuestionFinal(p: ToolProps<typeof QuestionTool>): string {
   const time = span(p.frame.state)
   if (q.length === 0) {
     if (!time) {
-      return "0 questions"
+      return "0 个问题"
     }
 
     return `0 questions · ${time}`
@@ -845,7 +845,7 @@ function scrollQuestionFinal(p: ToolProps<typeof QuestionTool>): string {
     const prompt = item.question
     const reply = a[i] ?? []
     rows.push(`? ${prompt || `Question ${i + 1}`}`)
-    rows.push(`  ${reply.length > 0 ? reply.join(", ") : "(no answer)"}`)
+    rows.push(`  ${reply.length > 0 ? reply.join(", ") : "(未回答)"}`)
   }
 
   if (q.length > 4) {
@@ -860,12 +860,12 @@ function scrollLspStart(p: ToolProps<typeof LspTool>): string {
 }
 
 function scrollSkillStart(p: ToolProps<typeof SkillTool>): string {
-  return `→ Skill "${p.input.name ?? ""}"`
+  return `→ 技能 "${p.input.name ?? ""}"`
 }
 
 function scrollGlobStart(p: ToolProps<typeof GlobTool>): string {
   const pattern = p.input.pattern ?? ""
-  const head = pattern ? `✱ Glob "${pattern}"` : "✱ Glob"
+  const head = pattern ? `✱ 全局搜索 "${pattern}"` : "✱ Glob"
   const dir = p.input.path ?? ""
   if (!dir) {
     return head
@@ -880,7 +880,7 @@ function scrollGlobFinal(p: ToolProps<typeof GlobTool>): string {
 
 function scrollGrepStart(p: ToolProps<typeof GrepTool>): string {
   const pattern = p.input.pattern ?? ""
-  const head = pattern ? `✱ Grep "${pattern}"` : "✱ Grep"
+  const head = pattern ? `✱ 内容搜索 "${pattern}"` : "✱ Grep"
   const dir = p.input.path ?? ""
   if (!dir) {
     return head
@@ -895,7 +895,7 @@ function scrollListStart(p: ToolProps): string {
     return "→ List"
   }
 
-  return `→ List ${toolPath(dir)}`
+  return `→ 列表 ${toolPath(dir)}`
 }
 
 function scrollWebfetchStart(p: ToolProps<typeof WebFetchTool>): string {
@@ -904,7 +904,7 @@ function scrollWebfetchStart(p: ToolProps<typeof WebFetchTool>): string {
     return "% WebFetch"
   }
 
-  return `% WebFetch ${url}`
+  return `% 网页获取 ${url}`
 }
 
 function scrollWebSearchStart(p: ToolProps<typeof WebSearchTool>): string {
@@ -969,13 +969,13 @@ function permBash(p: ToolPermissionProps<typeof BashTool>): ToolPermissionInfo {
   const cmd = p.input.command || ""
   return {
     icon: "#",
-    title: "Shell command",
+    title: "Shell 命令",
     lines: cmd ? [`$ ${cmd}`] : p.patterns.map((item) => `- ${item}`),
   }
 }
 
 function permTask(p: ToolPermissionProps<typeof TaskTool>): ToolPermissionInfo {
-  const type = p.input.subagent_type || "general"
+  const type = p.input.subagent_type || "通用"
   const desc = p.input.description
   return {
     icon: "#",

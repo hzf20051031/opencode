@@ -161,7 +161,7 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
   yield* Effect.promise(async () => {
     {
       UI.empty()
-      prompts.intro("Install GitHub agent")
+      prompts.intro("安装 GitHub 代理")
       const app = await getAppInfo()
       await installGitHubApp()
 
@@ -193,7 +193,7 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
 
         prompts.outro(
           [
-            "Next steps:",
+            "后续步骤：",
             "",
             `    1. Commit the \`${WORKFLOW_FILE}\` file and push`,
             step2,
@@ -208,7 +208,7 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
       async function getAppInfo() {
         const project = ctx.project
         if (project.vcs !== "git") {
-          prompts.log.error(`Could not find git repository. Please run this command from a git repository.`)
+          prompts.log.error(`未找到 git 仓库。请在 git 仓库中运行此命令。`)
           throw new UI.CancelledError()
         }
 
@@ -218,7 +218,7 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
         )
         const parsed = parseGitHubRemote(info)
         if (!parsed) {
-          prompts.log.error(`Could not find git repository. Please run this command from a git repository.`)
+          prompts.log.error(`未找到 git 仓库。请在 git 仓库中运行此命令。`)
           throw new UI.CancelledError()
         }
         return { owner: parsed.owner, repo: parsed.repo, root: ctx.worktree }
@@ -232,7 +232,7 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
           google: 3,
         }
         let provider = await prompts.select({
-          message: "Select provider",
+          message: "选择提供商",
           maxItems: 8,
           options: pipe(
             providers,
@@ -244,7 +244,7 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
             map((x) => ({
               label: x.name,
               value: x.id,
-              hint: priority[x.id] === 0 ? "recommended" : undefined,
+              hint: priority[x.id] === 0 ? "推荐" : undefined,
             })),
           ),
         })
@@ -258,7 +258,7 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
         const providerData = providers[provider]!
 
         const model = await prompts.select({
-          message: "Select model",
+          message: "选择模型",
           maxItems: 8,
           options: pipe(
             providerData.models,
@@ -277,11 +277,11 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
 
       async function installGitHubApp() {
         const s = prompts.spinner()
-        s.start("Installing GitHub app")
+        s.start("正在安装 GitHub 应用")
 
         // Get installation
         const installation = await getInstallation()
-        if (installation) return s.stop("GitHub app already installed")
+        if (installation) return s.stop("GitHub 应用已安装")
 
         // Open browser
         const url = "https://github.com/apps/opencode-agent"
